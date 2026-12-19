@@ -12,7 +12,7 @@ interface DigitalPitchBarProps {
   a4Freq: number;
 }
 
-const SEGMENT_COUNT = 51; // -25 to +25 steps, 2 cents each (-50 to +50)
+const SEGMENT_COUNT = 51;
 const CENTER_INDEX = 25;
 
 export const DigitalPitchBar: React.FC<DigitalPitchBarProps> = ({
@@ -37,20 +37,20 @@ export const DigitalPitchBar: React.FC<DigitalPitchBarProps> = ({
   const isSharp = hasReading && clampedAvg > 3.0;
 
   let statusLabel = 'READY · PLUCK';
-  let statusColor = 'text-slate-400';
+  let statusColor = 'text-slate-500 dark:text-slate-400';
   if (hasReading) {
     if (phase === 'transient') {
       statusLabel = 'SETTLING PLUCK';
-      statusColor = 'text-amber-300';
+      statusColor = 'text-amber-600 dark:text-amber-300';
     } else if (isInTune) {
       statusLabel = phase === 'locked' ? 'IN TUNE · LOCKED' : 'IN TUNE';
-      statusColor = 'text-emerald-400';
+      statusColor = 'text-emerald-600 dark:text-emerald-400';
     } else if (isFlat) {
       statusLabel = clampedAvg < -15 ? 'FLAT · TIGHTEN' : 'SLIGHTLY FLAT';
-      statusColor = 'text-sky-400';
+      statusColor = 'text-sky-600 dark:text-sky-400';
     } else if (isSharp) {
       statusLabel = clampedAvg > 15 ? 'SHARP · LOOSEN' : 'SLIGHTLY SHARP';
-      statusColor = 'text-rose-400';
+      statusColor = 'text-rose-600 dark:text-rose-400';
     }
   }
 
@@ -61,26 +61,26 @@ export const DigitalPitchBar: React.FC<DigitalPitchBarProps> = ({
   return (
     <section
       aria-label="Digital horizontal pitch bar"
-      className="w-full rounded-xl border border-[#1E222D] bg-[#12141C] px-3 py-2 sm:px-4 sm:py-2.5 shrink-0"
+      className="w-full rounded-2xl border border-slate-200/90 bg-white dark:border-[#2C364D] dark:bg-gradient-to-b dark:from-[#1E2536] dark:to-[#171D2B] px-3 py-2 sm:px-4 sm:py-2.5 shrink-0 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.07)]"
     >
       {/* Single-line Header Telemetry Row */}
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="hidden sm:inline text-xs font-medium text-slate-400 whitespace-nowrap">
+          <span className="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
             Pitch Bar
           </span>
-          <span aria-hidden="true" className="hidden sm:inline text-slate-700">·</span>
+          <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-slate-600">·</span>
           <span className={`text-[11px] sm:text-xs font-mono font-semibold tracking-wide truncate ${statusColor}`}>
             {statusLabel}
           </span>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs font-mono tabular-nums shrink-0">
-          <span className="text-slate-200 font-semibold">
+          <span className="text-slate-800 dark:text-slate-100 font-semibold">
             {hasReading ? `${averagedNote.frequency.toFixed(1)}Hz` : '--.-Hz'}
           </span>
-          <span className="hidden sm:inline text-slate-600">/</span>
-          <span className="hidden sm:inline text-amber-300 font-medium">
+          <span className="hidden sm:inline text-slate-300 dark:text-slate-600">/</span>
+          <span className="hidden sm:inline text-amber-600 dark:text-amber-300 font-medium">
             {hasReading
               ? `${averagedNote.targetFrequency.toFixed(1)}Hz`
               : targetString
@@ -90,12 +90,12 @@ export const DigitalPitchBar: React.FC<DigitalPitchBarProps> = ({
           <span
             className={`text-xs sm:text-sm font-bold min-w-[54px] text-right ${
               !hasReading
-                ? 'text-slate-500'
+                ? 'text-slate-400 dark:text-slate-500'
                 : isInTune
-                ? 'text-emerald-400'
+                ? 'text-emerald-600 dark:text-emerald-400'
                 : isFlat
-                ? 'text-sky-400'
-                : 'text-rose-400'
+                ? 'text-sky-600 dark:text-sky-400'
+                : 'text-rose-600 dark:text-rose-400'
             }`}
           >
             {formattedCents}
@@ -111,11 +111,11 @@ export const DigitalPitchBar: React.FC<DigitalPitchBarProps> = ({
             style={{ left: `${rawPercent}%` }}
             title={`Instantaneous raw pitch: ${clampedRaw.toFixed(1)} cents`}
           >
-            <div className="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-amber-300/75" />
+            <div className="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[5px] border-l-transparent border-r-transparent border-t-amber-500 dark:border-t-amber-300/85" />
           </div>
         )}
 
-        <div className="grid grid-cols-51 gap-[1.5px] sm:gap-[2.5px] items-center h-6 sm:h-7 px-1 rounded-md bg-[#090A0E] border border-white/5">
+        <div className="grid grid-cols-51 gap-[1.5px] sm:gap-[2.5px] items-center h-6 sm:h-7 px-1 rounded-xl bg-slate-100/90 border border-slate-200/90 shadow-inner dark:bg-[#0F141F] dark:border-white/[0.06] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]">
           {Array.from({ length: SEGMENT_COUNT }, (_, idx) => {
             const distFromCenter = idx - CENTER_INDEX;
             const isCenterZone = Math.abs(distFromCenter) <= 1;
@@ -125,20 +125,20 @@ export const DigitalPitchBar: React.FC<DigitalPitchBarProps> = ({
                 (avgIndex >= CENTER_INDEX && idx <= avgIndex && idx >= CENTER_INDEX));
             const isExactAvgLed = hasReading && idx === avgIndex;
 
-            let ledColor = 'bg-[#191D29]';
+            let ledColor = 'bg-slate-200/90 dark:bg-[#232B3E]';
             if (isCenterZone && !hasReading) {
-              ledColor = 'bg-emerald-950/80 border border-emerald-500/20';
+              ledColor = 'bg-emerald-200/80 border border-emerald-400/50 dark:bg-emerald-950/80 dark:border-emerald-500/25';
             }
 
             if (hasReading && (isBetweenAvgAndCenter || isExactAvgLed)) {
               if (Math.abs(distFromCenter) <= 1) {
-                ledColor = 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)]';
+                ledColor = 'bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.6)]';
               } else if (Math.abs(distFromCenter) <= 4) {
-                ledColor = distFromCenter < 0 ? 'bg-teal-400' : 'bg-amber-400';
+                ledColor = distFromCenter < 0 ? 'bg-teal-500 dark:bg-teal-400' : 'bg-amber-500 dark:bg-amber-400';
               } else if (distFromCenter < 0) {
-                ledColor = Math.abs(distFromCenter) > 14 ? 'bg-sky-500' : 'bg-cyan-400';
+                ledColor = Math.abs(distFromCenter) > 14 ? 'bg-sky-500' : 'bg-cyan-500 dark:bg-cyan-400';
               } else {
-                ledColor = distFromCenter > 14 ? 'bg-rose-500' : 'bg-orange-400';
+                ledColor = distFromCenter > 14 ? 'bg-rose-500' : 'bg-orange-500 dark:bg-orange-400';
               }
             }
 
@@ -152,8 +152,8 @@ export const DigitalPitchBar: React.FC<DigitalPitchBarProps> = ({
             return (
               <div
                 key={idx}
-                className={`w-full rounded-[1.5px] transition-colors duration-75 ${barHeight} ${ledColor} ${
-                  isExactAvgLed ? 'ring-1 ring-white/80 scale-y-110' : ''
+                className={`w-full rounded-[2px] transition-colors duration-75 ${barHeight} ${ledColor} ${
+                  isExactAvgLed ? 'ring-1 ring-slate-900/50 dark:ring-white/80 scale-y-110' : ''
                 }`}
               />
             );
@@ -167,16 +167,16 @@ export const DigitalPitchBar: React.FC<DigitalPitchBarProps> = ({
           >
             <div
               className={`w-1.5 h-1.5 rotate-45 ${
-                isInTune ? 'bg-emerald-400' : isFlat ? 'bg-sky-400' : 'bg-rose-400'
+                isInTune ? 'bg-emerald-500 dark:bg-emerald-400' : isFlat ? 'bg-sky-500 dark:bg-sky-400' : 'bg-rose-500 dark:bg-rose-400'
               }`}
             />
           </div>
         )}
 
-        <div className="flex items-center justify-between mt-1 px-0.5 text-[9px] sm:text-[10px] font-mono text-slate-500 leading-none">
+        <div className="flex items-center justify-between mt-1 px-0.5 text-[9px] sm:text-[10px] font-mono text-slate-400 dark:text-slate-500 leading-none">
           <span>-50¢</span>
           <span>-25¢</span>
-          <span className="text-emerald-400/90 font-semibold">0¢</span>
+          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">0¢</span>
           <span>+25¢</span>
           <span>+50¢</span>
         </div>

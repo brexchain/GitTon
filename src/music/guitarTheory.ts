@@ -76,6 +76,15 @@ export const CHROMATIC_NOTES = [
   'B',
 ] as const;
 
+export const COURSE_ACCENTS: Record<number, { hex: string; name: string }> = {
+  6: { hex: '#F43F5E', name: 'Ruby' },
+  5: { hex: '#F97316', name: 'Tangerine' },
+  4: { hex: '#F59E0B', name: 'Sunburst Gold' },
+  3: { hex: '#10B981', name: 'Emerald' },
+  2: { hex: '#0EA5E9', name: 'Sky' },
+  1: { hex: '#A855F7', name: 'Orchid' },
+};
+
 export const QUINTENZIRKEL_SECTORS: QuintenSector[] = [
   { index: 0, major: 'C', minor: 'Am', diminished: 'B°', pitchClass: 0, minorPitchClass: 9, accidentals: '0' },
   { index: 1, major: 'G', minor: 'Em', diminished: 'F#°', pitchClass: 7, minorPitchClass: 4, accidentals: '1#' },

@@ -7,6 +7,7 @@ import {
 } from '../music/guitarTheory';
 
 interface QuintenzirkelNeedleDialProps {
+  theme: 'dark' | 'light';
   phase: AveragerPhase;
   rawCents: number;
   averagedCents: number;
@@ -34,7 +35,23 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
   return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x} ${end.y}`;
 }
 
+const SECTOR_SPECTRUM = [
+  '#f43f5e',
+  '#f97316',
+  '#f59e0b',
+  '#eab308',
+  '#84cc16',
+  '#10b981',
+  '#14b8a6',
+  '#06b6d4',
+  '#0ea5e9',
+  '#6366f1',
+  '#a855f7',
+  '#ec4899',
+] as const;
+
 export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = ({
+  theme,
   phase,
   rawCents,
   averagedCents,
@@ -51,6 +68,7 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
   const velRef = useRef(0);
   const targetAngleRef = useRef(0);
 
+  const isDark = theme === 'dark';
   const hasReading = phase !== 'idle' && averagedNote !== null;
   const targetAngle = hasReading
     ? Math.max(-55, Math.min(55, (averagedCents / 50) * 55))
@@ -96,12 +114,20 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
     : targetString?.pitchClass ?? null;
 
   const needleColor = !hasReading
-    ? '#64748b'
+    ? isDark
+      ? '#64748b'
+      : '#94a3b8'
     : isInTune
-    ? '#10b981'
+    ? isDark
+      ? '#34d399'
+      : '#059669'
     : isFlat
-    ? '#38bdf8'
-    : '#f43f5e';
+    ? isDark
+      ? '#38bdf8'
+      : '#0284c7'
+    : isDark
+    ? '#fb7185'
+    : '#e11d48';
 
   const cx = 180;
   const cy = 180;
@@ -125,54 +151,66 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
       : 'Locked';
 
   return (
-    <div className="flex flex-col justify-between h-full min-h-0 rounded-xl border border-[#1E222D] bg-[#12141C] p-3 sm:p-4 overflow-hidden">
+    <div className="flex flex-col justify-between h-full min-h-0 rounded-2xl border border-slate-200/90 bg-white dark:border-[#2C364D] dark:bg-gradient-to-b dark:from-[#1E2536] dark:to-[#171D2B] p-3 sm:p-4 overflow-hidden shadow-[0_6px_20px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.07)]">
       <div className="flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0">
-          <h2 className="font-display text-sm sm:text-base font-semibold text-slate-100 truncate">
+          <h2 className="font-display text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
             Quintenzirkel &amp; Needle
           </h2>
-          <p className="hidden sm:block text-xs text-slate-400 truncate">
+          <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate">
             Post-pluck time-averaged dial
           </p>
         </div>
         <span
           className={`text-[11px] font-mono font-medium whitespace-nowrap shrink-0 ${
             phase === 'locked'
-              ? 'text-emerald-400'
+              ? 'text-emerald-600 dark:text-emerald-400'
               : phase === 'averaging'
-              ? 'text-amber-300'
+              ? 'text-amber-600 dark:text-amber-300'
               : phase === 'transient'
-              ? 'text-sky-400'
-              : 'text-slate-500'
+              ? 'text-sky-600 dark:text-sky-400'
+              : 'text-slate-400 dark:text-slate-500'
           }`}
         >
           {phaseText}
         </span>
       </div>
 
-      {/* Responsive SVG Container constrained cleanly within flex-1 min-h-0 */}
       <div className="relative flex-1 min-h-0 flex items-center justify-center py-1">
         <svg
           viewBox="0 0 360 360"
-          className="h-full w-auto max-w-full max-h-[340px] select-none"
+          className="h-full w-auto max-w-full max-h-[340px] select-none drop-shadow-[0_6px_18px_rgba(15,23,42,0.09)] dark:drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]"
         >
           <defs>
-            <radialGradient id="dialBg" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#161925" />
-              <stop offset="75%" stopColor="#0e1017" />
-              <stop offset="100%" stopColor="#090a0e" />
+            <radialGradient id="dialBgDark" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#263147" />
+              <stop offset="70%" stopColor="#161D2C" />
+              <stop offset="100%" stopColor="#0F141F" />
             </radialGradient>
-            <filter id="needleGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="2.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
+            <radialGradient id="dialBgLight" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="76%" stopColor="#F5F7FC" />
+              <stop offset="100%" stopColor="#E6ECF5" />
+            </radialGradient>
+            <radialGradient id="hubBgDark" cx="50%" cy="28%" r="72%">
+              <stop offset="0%" stopColor="#1F2739" />
+              <stop offset="100%" stopColor="#101521" />
+            </radialGradient>
+            <radialGradient id="hubBgLight" cx="50%" cy="25%" r="75%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="100%" stopColor="#F1F5F9" />
+            </radialGradient>
           </defs>
 
-          <circle cx={cx} cy={cy} r={168} fill="url(#dialBg)" stroke="#232836" strokeWidth="1.5" />
-          <circle cx={cx} cy={cy} r={130} fill="none" stroke="#1E222D" strokeWidth="1" />
+          <circle
+            cx={cx}
+            cy={cy}
+            r={168}
+            fill={isDark ? 'url(#dialBgDark)' : 'url(#dialBgLight)'}
+            stroke={isDark ? '#36425E' : '#D5DEEC'}
+            strokeWidth="1.5"
+          />
+          <circle cx={cx} cy={cy} r={130} fill="none" stroke={isDark ? '#2B354C' : '#DFE6F2'} strokeWidth="1" />
 
           {QUINTENZIRKEL_SECTORS.map((sec) => {
             const centerAngle = sec.index * 30;
@@ -181,24 +219,61 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
             const isMatched = activePitchClass === sec.pitchClass;
             const isTarget = targetString?.pitchClass === sec.pitchClass;
             const labelPt = polarToCartesian(cx, cy, 149, centerAngle);
+            const spectrumHex = SECTOR_SPECTRUM[sec.index % SECTOR_SPECTRUM.length];
+
+            const arcColor = isMatched
+              ? isInTune
+                ? '#10b981'
+                : spectrumHex
+              : isTarget
+              ? spectrumHex
+              : spectrumHex;
+
+            const labelFill = isMatched
+              ? isInTune
+                ? isDark
+                  ? '#34d399'
+                  : '#047857'
+                : isDark
+                ? '#fde68a'
+                : '#b45309'
+              : isTarget
+              ? isDark
+                ? '#f8fafc'
+                : '#0f172a'
+              : isDark
+              ? '#cbd5e1'
+              : '#334155';
 
             return (
               <g key={sec.major}>
                 <path
                   d={describeArc(cx, cy, 149, startAng, endAng)}
                   fill="none"
-                  stroke={
-                    isMatched
-                      ? isInTune
-                        ? '#10b981'
-                        : '#e5a93c'
-                      : isTarget
-                      ? '#475569'
-                      : '#1b1f2b'
-                  }
+                  stroke={arcColor}
                   strokeWidth={isMatched ? 28 : 24}
                   strokeLinecap="butt"
-                  opacity={isMatched ? 0.28 : 0.75}
+                  opacity={
+                    isMatched
+                      ? isDark
+                        ? 0.48
+                        : 0.34
+                      : isTarget
+                      ? isDark
+                        ? 0.24
+                        : 0.2
+                      : isDark
+                      ? 0.13
+                      : 0.11
+                  }
+                />
+                <path
+                  d={describeArc(cx, cy, 163, startAng, endAng)}
+                  fill="none"
+                  stroke={spectrumHex}
+                  strokeWidth={isMatched ? 3.2 : 2}
+                  strokeLinecap="round"
+                  opacity={isMatched ? 0.95 : isTarget ? 0.75 : isDark ? 0.45 : 0.55}
                 />
                 <text
                   x={labelPt.x}
@@ -207,15 +282,7 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
                   dominantBaseline="central"
                   className="font-display font-semibold"
                   fontSize={isMatched ? '14' : '12'}
-                  fill={
-                    isMatched
-                      ? isInTune
-                        ? '#34d399'
-                        : '#fbbf24'
-                      : isTarget
-                      ? '#e2e8f0'
-                      : '#94a3b8'
-                  }
+                  fill={labelFill}
                 >
                   {sec.major}
                 </text>
@@ -226,7 +293,7 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
           <path
             d={describeArc(cx, cy, 114, -55, 55)}
             fill="none"
-            stroke="#242938"
+            stroke={isDark ? '#2D374E' : '#DCE3EE'}
             strokeWidth="4"
             strokeLinecap="round"
           />
@@ -250,7 +317,7 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
                   y1={p1.y}
                   x2={p2.x}
                   y2={p2.y}
-                  stroke={c === 0 ? '#10b981' : '#475569'}
+                  stroke={c === 0 ? '#10b981' : isDark ? '#54617A' : '#94A3B8'}
                   strokeWidth={c === 0 ? 2.2 : 1.2}
                 />
                 {(c === -50 || c === -25 || c === 0 || c === 25 || c === 50) && (
@@ -261,7 +328,7 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
                     dominantBaseline="central"
                     fontSize="8.5"
                     className="font-mono"
-                    fill={c === 0 ? '#34d399' : '#64748b'}
+                    fill={c === 0 ? (isDark ? '#34d399' : '#059669') : isDark ? '#78859E' : '#64748B'}
                   >
                     {c > 0 ? `+${c}` : c}
                   </text>
@@ -271,43 +338,50 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
           })}
 
           {hasReading && (
-            <g transform={`rotate(${rawAngle} ${cx} ${cy})`} opacity={0.35}>
+            <g transform={`rotate(${rawAngle} ${cx} ${cy})`} opacity={0.45}>
               <line
                 x1={cx}
                 y1={cy - 48}
                 x2={cx}
                 y2={cy - 117}
                 stroke="#f59e0b"
-                strokeWidth="1.5"
+                strokeWidth="1.6"
                 strokeDasharray="3 3"
               />
             </g>
           )}
 
-          <g transform={`rotate(${needleAngle} ${cx} ${cy})`} filter="url(#needleGlow)">
+          <g transform={`rotate(${needleAngle} ${cx} ${cy})`}>
             <line
               x1={cx}
               y1={cy + 62}
               x2={cx}
               y2={cy + 46}
-              stroke="#475569"
+              stroke={isDark ? '#64748b' : '#94a3b8'}
               strokeWidth="3"
               strokeLinecap="round"
             />
             <polygon
-              points={`${cx - 2.2},${cy - 54} ${cx + 2.2},${cy - 54} ${cx + 0.7},${cy - 116} ${cx - 0.7},${cy - 116}`}
+              points={`${cx - 2.3},${cy - 54} ${cx + 2.3},${cy - 54} ${cx + 0.8},${cy - 116} ${cx - 0.8},${cy - 116}`}
               fill={needleColor}
             />
-            <circle cx={cx} cy={cy - 114} r="2.6" fill="#ffffff" />
+            <circle cx={cx} cy={cy - 114} r="2.6" fill={isDark ? '#ffffff' : '#141923'} />
           </g>
 
-          <circle cx={cx} cy={cy} r={54} fill="#0B0D12" stroke="#222736" strokeWidth="1.5" />
+          <circle
+            cx={cx}
+            cy={cy}
+            r={54}
+            fill={isDark ? 'url(#hubBgDark)' : 'url(#hubBgLight)'}
+            stroke={isDark ? '#36425E' : '#DCE2EE'}
+            strokeWidth="1.5"
+          />
           {progressFraction > 0 && (
             <path
               d={describeArc(cx, cy, 52, 0, Math.min(359.5, progressFraction * 360))}
               fill="none"
-              stroke={phase === 'transient' ? '#38bdf8' : phase === 'locked' ? '#10b981' : '#e5a93c'}
-              strokeWidth="2.5"
+              stroke={phase === 'transient' ? '#0ea5e9' : phase === 'locked' ? '#10b981' : '#f59e0b'}
+              strokeWidth="2.8"
               strokeLinecap="round"
             />
           )}
@@ -319,7 +393,19 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
             dominantBaseline="central"
             className="font-display font-bold"
             fontSize={hasReading ? '34' : '26'}
-            fill={hasReading ? (isInTune ? '#34d399' : '#f8fafc') : '#475569'}
+            fill={
+              hasReading
+                ? isInTune
+                  ? isDark
+                    ? '#34d399'
+                    : '#059669'
+                  : isDark
+                  ? '#f8fafc'
+                  : '#141923'
+                : isDark
+                ? '#64748b'
+                : '#94a3b8'
+            }
           >
             {hasReading
               ? averagedNote.noteName
@@ -335,7 +421,7 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
               dominantBaseline="central"
               className="font-mono font-semibold"
               fontSize="13"
-              fill={hasReading ? '#94a3b8' : '#475569'}
+              fill={hasReading ? (isDark ? '#94a3b8' : '#475569') : '#94a3b8'}
             >
               {hasReading ? averagedNote.octave : targetString?.octave}
             </text>
@@ -361,20 +447,20 @@ export const QuintenzirkelNeedleDial: React.FC<QuintenzirkelNeedleDialProps> = (
             dominantBaseline="central"
             className="font-mono"
             fontSize="9"
-            fill="#64748b"
+            fill={isDark ? '#78859E' : '#64748B'}
           >
             {hasReading ? `${averagedNote.frequency.toFixed(1)} Hz` : 'PLUCK'}
           </text>
         </svg>
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-white/5 text-[11px] text-slate-400 shrink-0">
+      <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5 text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
         <span>
-          <span className="inline-block w-2.5 h-0.5 bg-amber-400 align-middle mr-1.5" />
+          <span className="inline-block w-2.5 h-0.5 bg-amber-500 align-middle mr-1.5" />
           Dashed: Raw
         </span>
         <span>
-          <span className="inline-block w-2.5 h-0.5 bg-emerald-400 align-middle mr-1.5" />
+          <span className="inline-block w-2.5 h-0.5 bg-emerald-500 align-middle mr-1.5" />
           Solid: Settled Avg
         </span>
       </div>
