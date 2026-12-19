@@ -1,0 +1,6 @@
+{
+  "name": "LuthierLab",
+  "description": "Professional 6-string acoustic and 12-string guitar tuner with post-pluck pitch averaging, Quintenzirkel needle gauge, chord wheel, digital LED bar, and 3D Three.js acoustic string stage.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
